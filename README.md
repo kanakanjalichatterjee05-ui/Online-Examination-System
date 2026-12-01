@@ -1,2 +1,2 @@
-# Three-Question-Quiz
-A responsive three-question quiz web application built using HTML, CSS, and JavaScript. Features interactive multiple-choice questions, instant answer feedback, score calculation, and a final result display. Developed for EdBytes Full Stack Development Internship – Milestone 4.
+# Online-Examination-System
+A dynamic online examination system built using HTML, CSS, and JavaScript. Features randomized questions, candidate registration, countdown timer, automatic submission, detailed result analysis, examination records, and PDF certificate generation with a 60% passing requirement. Developed as an independent project for EdBytes Full Stack Development Internship – Milestone 4.
