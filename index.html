@@ -3,56 +3,232 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Web Basics Quiz</title>
+  <title>Online Examination Portal</title>
   <link rel="stylesheet" href="style.css">
+
+  <!-- jsPDF creates the PDF certificate (needs an internet connection) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <!-- These three run in this order -->
+  <script src="config.js" defer></script>
+  <script src="questions.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="quiz-card">
 
-    <!-- Start screen -->
-    <section id="start-screen" class="screen" aria-labelledby="start-title">
-      <h1 id="start-title">Web Basics Quiz</h1>
-      <p class="description">
-        Test what you know about HTML, CSS and JavaScript.
-        There are 3 questions. Good luck!
-      </p>
-      <button id="start-button" class="primary-button" type="button">Start Quiz</button>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <p class="brand">EdBytes Online Examination Portal</p>
+        <p class="brand-sub">Web Development and Computer Knowledge</p>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button type="button" class="nav-button" data-view="register">Examination</button>
+        <button type="button" class="nav-button" data-view="records">Records</button>
+        <button type="button" class="nav-button" data-view="verify">Verify Certificate</button>
+      </nav>
+      <p id="mode-badge" class="mode-badge"></p>
+    </div>
+  </header>
+
+  <p id="message-bar" class="message-bar" role="status" hidden></p>
+
+  <main class="page">
+
+    <!-- 1. Candidate registration -->
+    <section id="view-register" class="card narrow" aria-labelledby="register-title">
+      <h1 id="register-title">Candidate Registration</h1>
+      <p class="muted">Enter your details to begin. The timer starts only when you click Start Examination.</p>
+      <ul id="exam-rules" class="rules"></ul>
+
+      <form id="registration-form" novalidate>
+        <div class="field">
+          <label for="input-name">Full Name <span class="required">*</span></label>
+          <input id="input-name" type="text" autocomplete="name" maxlength="80" aria-describedby="error-name">
+          <p id="error-name" class="field-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="input-email">Email Address <span class="required">*</span></label>
+          <input id="input-email" type="email" autocomplete="email" maxlength="100" aria-describedby="error-email">
+          <p id="error-email" class="field-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="input-institution">Institution / College Name <span class="required">*</span></label>
+          <input id="input-institution" type="text" maxlength="100" aria-describedby="error-institution">
+          <p id="error-institution" class="field-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="input-course">Course / Department <span class="required">*</span></label>
+          <input id="input-course" type="text" maxlength="100" aria-describedby="error-course">
+          <p id="error-course" class="field-error" role="alert"></p>
+        </div>
+        <button type="submit" class="btn primary full">Start Examination</button>
+      </form>
     </section>
 
-    <!-- Question screen -->
-    <section id="question-screen" class="screen" aria-labelledby="question-text" hidden>
-      <p id="progress-text" class="progress-text">Question 1 of 3</p>
-      <div id="progress-bar" class="progress-bar" role="progressbar"
-           aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
-        <div id="progress-fill" class="progress-fill"></div>
+    <!-- 2. Examination -->
+    <section id="view-exam" hidden aria-label="Examination">
+      <div class="card exam-top">
+        <div>
+          <p class="small muted">Candidate</p>
+          <p id="exam-candidate" class="strong"></p>
+          <p class="small muted">Attempt ID: <span id="exam-attempt-id"></span></p>
+        </div>
+        <div id="timer-box" class="timer-box" role="timer" aria-label="Time remaining">
+          <span class="timer-label">Time left</span>
+          <span id="timer-display" class="timer-display">00:00</span>
+        </div>
       </div>
 
-      <h2 id="question-text" class="question-text"></h2>
+      <div class="exam-layout">
+        <div class="card question-card">
+          <p id="question-counter" class="strong"></p>
+          <p id="question-topic" class="topic-tag"></p>
+          <fieldset class="question-fieldset">
+            <legend id="question-text" class="question-text"></legend>
+            <div id="option-list" class="option-list"></div>
+          </fieldset>
+          <div class="button-row">
+            <button type="button" id="btn-prev" class="btn secondary">Previous</button>
+            <button type="button" id="btn-clear" class="btn secondary">Clear Answer</button>
+            <button type="button" id="btn-next" class="btn secondary">Next</button>
+          </div>
+        </div>
 
-      <!-- Answer buttons are added here by script.js -->
-      <div id="answer-buttons" class="answer-buttons"></div>
-
-      <!-- Correct / Incorrect message -->
-      <p id="feedback" class="feedback" aria-live="polite"></p>
-
-      <button id="next-button" class="primary-button" type="button" hidden>Next Question</button>
+        <aside class="card nav-card" aria-label="Question navigation">
+          <h2>Questions</h2>
+          <p id="answered-count" class="small muted"></p>
+          <div id="question-nav" class="question-nav"></div>
+          <ul class="legend">
+            <li><span class="swatch answered"></span> Answered</li>
+            <li><span class="swatch"></span> Not answered</li>
+            <li><span class="swatch current"></span> Current</li>
+          </ul>
+          <button type="button" id="btn-submit" class="btn danger full">Submit Examination</button>
+        </aside>
+      </div>
     </section>
 
-    <!-- Result screen -->
-    <section id="result-screen" class="screen" aria-labelledby="result-title" hidden>
-      <h2 id="result-title">Your Score</h2>
-      <p id="score-text" class="score-text">0 / 3</p>
-      <p id="result-message" class="description"></p>
-
-      <div class="result-details">
-        <p class="result-box correct-box">Correct: <span id="correct-count">0</span></p>
-        <p class="result-box incorrect-box">Incorrect: <span id="incorrect-count">0</span></p>
+    <!-- 3. Result and answer analysis -->
+    <section id="view-result" hidden aria-label="Result">
+      <div class="card">
+        <h1>Result and Answer Analysis</h1>
+        <div id="result-banner" class="result-banner"></div>
+        <p id="result-note" class="notice warn" hidden></p>
+        <div id="result-stats" class="stats-grid"></div>
+        <p id="record-status" class="small muted"></p>
+        <div id="certificate-area"></div>
+        <div class="button-row">
+          <button type="button" id="btn-new-attempt" class="btn primary">Start New Attempt</button>
+          <button type="button" id="btn-go-records" class="btn secondary">View Records</button>
+        </div>
       </div>
 
-      <button id="restart-button" class="primary-button" type="button">Restart Quiz</button>
+      <div class="card">
+        <h2>Detailed Answer Analysis</h2>
+        <div class="table-wrap">
+          <table class="data-table analysis-table">
+            <caption class="sr-only">Every question with your answer, the correct answer, status and explanation</caption>
+            <thead>
+              <tr>
+                <th scope="col">No.</th>
+                <th scope="col">Question</th>
+                <th scope="col">Your Answer</th>
+                <th scope="col">Correct Answer</th>
+                <th scope="col">Status</th>
+                <th scope="col">Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="analysis-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Certificate preview -->
+    <section id="view-certificate" hidden aria-label="Certificate">
+      <div class="card">
+        <h1>Certificate Preview</h1>
+        <p class="muted">This preview uses your real examination result.</p>
+        <div class="certificate">
+          <div class="certificate-inner">
+            <p id="cert-org" class="cert-org"></p>
+            <h2 class="cert-title">Certificate of Achievement</h2>
+            <p>This is to certify that</p>
+            <p id="cert-name" class="cert-name"></p>
+            <p id="cert-detail"></p>
+            <p>has successfully passed the</p>
+            <p id="cert-exam" class="strong"></p>
+            <p id="cert-score" class="cert-score"></p>
+            <p id="cert-date" class="small"></p>
+            <div class="cert-footer">
+              <p id="cert-id" class="small"></p>
+              <div class="cert-signature">
+                <span class="signature-line"></span>
+                <p class="small">Authorized Signature</p>
+                <p id="cert-signer" class="small"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="button" id="btn-download-pdf" class="btn primary">Download Certificate as PDF</button>
+          <button type="button" id="btn-back-result" class="btn secondary">Back to Result</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Examination records -->
+    <section id="view-records" hidden class="card" aria-labelledby="records-title">
+      <h1 id="records-title">Examination Records</h1>
+      <p id="records-notice" class="notice"></p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Attempt ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Institution</th>
+              <th scope="col">Date</th>
+              <th scope="col">Start</th>
+              <th scope="col">Submitted</th>
+              <th scope="col">Time Taken</th>
+              <th scope="col">Score</th>
+              <th scope="col">Percentage</th>
+              <th scope="col">Status</th>
+              <th scope="col">Certificate ID</th>
+              <th scope="col">Details</th>
+            </tr>
+          </thead>
+          <tbody id="records-body"></tbody>
+        </table>
+      </div>
+      <p id="records-empty" class="muted" hidden>No completed examinations yet.</p>
+      <div class="button-row">
+        <button type="button" id="btn-clear-records" class="btn danger-outline">Delete All Local Records</button>
+      </div>
+    </section>
+
+    <!-- 6. Certificate verification -->
+    <section id="view-verify" hidden class="card narrow" aria-labelledby="verify-title">
+      <h1 id="verify-title">Certificate Verification</h1>
+      <p id="verify-notice" class="notice"></p>
+      <form id="verify-form" novalidate>
+        <div class="field">
+          <label for="verify-input">Certificate ID</label>
+          <input id="verify-input" type="text" placeholder="CERT-2026-ABCD1234" maxlength="30" autocomplete="off">
+          <p id="verify-error" class="field-error" role="alert"></p>
+        </div>
+        <button type="submit" class="btn primary full">Verify</button>
+      </form>
+      <div id="verify-result" class="verify-result" aria-live="polite"></div>
     </section>
 
   </main>
+
+  <footer class="site-footer">
+    <p>EdBytes Full Stack Development Internship project</p>
+  </footer>
+
 </body>
 </html>
