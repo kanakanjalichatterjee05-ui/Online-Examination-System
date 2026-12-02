@@ -8,8 +8,9 @@ const EXAM_CONFIG = {
   passPercent: 60,         // minimum percentage needed to PASS and get a certificate
 
   backend: {
-    provider: "none",      // change to "supabase" after finishing the setup in section 6
-    supabaseUrl: "",       // for example: https://abcdxyz.supabase.co
-    supabaseAnonKey: ""    // ONLY the public "anon" key. Never put a secret / service_role key here.
+    provider: "supabase",
+    supabaseUrl: "https://uflzrfxllhxfibpvnuth.supabase.co",      // change to "supabase" after finishing the setup in section 6
+    supabaseAnonKey: "sb_publishable_M0WRjd1VVcJXroRYBbM4XA_IVWzkSGR",       // for example: https://abcdxyz.supabase.co
+    // ONLY the public "anon" key. Never put a secret / service_role key here.
   }
 };
